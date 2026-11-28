@@ -244,6 +244,9 @@ td.num, td.r { font-variant-numeric: tabular-nums; }
 .toggle button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer;
   font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.period-note { margin: -6px 0 18px; font-size: 13.5px; color: var(--ink-3); }
+.period-note:empty { display: none; }
+.toggle .l-short { display: none; }
 .rank-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px 44px; }
 .rank-grid > * { min-width: 0; }
 .bars { list-style: none; margin: 0; padding: 0; }
@@ -374,6 +377,10 @@ td.num, td.r { font-variant-numeric: tabular-nums; }
   .cell-label { display: block; }
   .type-row .meter.compact .meter-name { display: inline; font-size: 12px; font-weight: 400; color: var(--ink-3); }
   .type-row .meter-head { justify-content: space-between; }
+  .toggle { flex-wrap: wrap; border-radius: 18px; }
+  .toggle button { padding: 6px 11px; font-size: 13px; }
+  .toggle .l-long { display: none; }
+  .toggle .l-short { display: inline; }
   .bars li { grid-template-columns: minmax(0, 1fr) auto; }
   .bars .b-track { grid-column: 1 / -1; grid-row: 2; }
   .bars .b-meta { grid-row: 3; }
@@ -475,6 +482,7 @@ td.num, td.r { font-variant-numeric: tabular-nums; }
         </div>
         <div class="toggle" role="group" aria-label="Period" id="period"></div>
       </div>
+      <p class="period-note" id="period-note"></p>
       <div class="rank-grid">
         <div><h3>Cities</h3><div id="rank-cities"></div></div>
         <div><h3>Bet types</h3><div id="rank-types"></div></div>
@@ -1138,14 +1146,25 @@ td.num, td.r { font-variant-numeric: tabular-nums; }
     const R = s.rankings || {};
     if (!R[S.period]) S.period = "last_7";
     const startLabel = clean((s.start && s.start.label) || "the start");
-    $("period").innerHTML = [["last_7", "Last 7 full days"], ["since_start", `Since ${startLabel}`]].map(([k, l]) =>
-      `<button type="button" data-p="${k}" aria-pressed="${S.period === k}">${esc(l)}</button>`).join("");
+    // "Since the restart" (Nov 28): shown when the server sends it, the bot as it runs now
+    const periods = [["last_7", "Last 7 full days", "Last 7 days"]];
+    if (R.since_restart) periods.push(["since_restart", "Since the restart"]);
+    periods.push(["since_start", `Since ${startLabel}`]);
+    $("period").innerHTML = periods.map(([k, l, short]) =>
+      `<button type="button" data-p="${k}" aria-pressed="${S.period === k}">${short ?
+        `<span class="l-long">${esc(l)}</span><span class="l-short">${esc(short)}</span>` : esc(l)}</button>`).join("");
     $("period").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
       S.period = b.dataset.p;
       pref("period", S.period);
       renderRankings();
     }));
     const r = R[S.period] || {};
+    const thru = (iso) => iso === (s.generated && s.generated.et_day) ? "today" : dayLong(iso);
+    $("period-note").textContent = !r.from ? "" : S.period === "last_7" ?
+      `${dayLong(r.from)} to ${dayLong(r.to)}, full days only (today is not in it).` :
+      S.period === "since_restart" ?
+      `From ${dayLong(r.from)}, the first full day after the restart, through ${thru(r.to)}: the bot as it runs now.` :
+      `From ${dayLong(r.from)}, the first day of real money, through ${thru(r.to)}.`;
     const cities = r.cities || [];
     const maxAbs = Math.max(0.01, ...cities.map((c) => Math.abs(c.pnl || 0)));
     const anyNeg = cities.some((c) => (c.pnl || 0) < -0.005);
