@@ -835,6 +835,78 @@ html { scroll-padding-top: 76px; }
   .lab-rule { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .lab-win:active { transform: none; } }
+
+/* ---- v4 (Nov 29, late): status colors for the activity rows, chart reading, the top bar's corner */
+:root { --st-green: #15803d; --st-green-bg: #e7f5ec; --st-red: #b91c1c; --st-red-bg: #fdecec; --st-blue: #1d4ed8;
+  --st-blue-bg: #e8eefc; --st-gray: #525252; --st-gray-bg: #efefef; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --st-green: #4ade80; --st-green-bg: rgba(74, 222, 128, 0.13); --st-red: #f87171;
+    --st-red-bg: rgba(248, 113, 113, 0.14); --st-blue: #93b4fd; --st-blue-bg: rgba(147, 180, 253, 0.14);
+    --st-gray: #b0b0b0; --st-gray-bg: #262626; }
+}
+:root[data-theme="dark"] { --st-green: #4ade80; --st-green-bg: rgba(74, 222, 128, 0.13); --st-red: #f87171;
+  --st-red-bg: rgba(248, 113, 113, 0.14); --st-blue: #93b4fd; --st-blue-bg: rgba(147, 180, 253, 0.14);
+  --st-gray: #b0b0b0; --st-gray-bg: #262626; }
+.tone-green { --tone: var(--st-green); --tone-bg: var(--st-green-bg); }
+.tone-red { --tone: var(--st-red); --tone-bg: var(--st-red-bg); }
+.tone-blue { --tone: var(--st-blue); --tone-bg: var(--st-blue-bg); }
+.tone-gray { --tone: var(--st-gray); --tone-bg: var(--st-gray-bg); }
+
+.loglist li.arow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: "ico top when" "ico body body";
+  column-gap: 12px; row-gap: 2px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.loglist li.arow:last-child { border-bottom: 0; }
+.loglist.compact li.arow { padding: 11px 0; }
+.act-ico { grid-area: ico; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  color: var(--tone); background: var(--tone-bg); }
+.act-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-width: 0; padding-top: 5px;
+  font-size: 13.5px; line-height: 1.35; }
+.act-kind { font-weight: 600; color: var(--tone); }
+.act-sep { color: var(--ink-3); }
+.loglist li.arow .who { margin-inline: 0; font-weight: 600; color: var(--ink); }
+.loglist li.arow button.who:hover { text-decoration: underline; text-underline-offset: 2px; }
+.act-amt { margin-left: 2px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.act-amt.gain { color: var(--st-green); }
+.act-amt.loss { color: var(--st-red); }
+.act-when { grid-area: when; padding-top: 6px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.act-body { grid-area: body; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+
+/* reading a chart */
+.plot.scrubbable svg { cursor: crosshair; touch-action: pan-y; }
+.plot svg[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
+.scrub-line { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.scrub-dot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.scrub-dot.mkt { stroke: var(--ink-3); }
+.scrub-tip { position: absolute; left: 0; top: 0; z-index: 4; display: grid; gap: 1px; padding: 7px 10px; border-radius: 9px;
+  background: var(--ink); color: var(--surface); font-size: 12.5px; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  box-shadow: var(--shadow-pop); opacity: 0; transition: opacity 120ms var(--ease-out); }
+.scrub-tip.on { opacity: 1; }
+.scrub-tip b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scrub-tip .tip-sub { opacity: 0.72; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the top bar's corner: the bot's state and how fresh the numbers are, in one control beside search */
+.top-state { display: inline-flex; align-items: center; height: 36px; padding: 0 13px 0 11px; gap: 10px; border: 1px solid var(--rule-2);
+  border-radius: 8px; background: var(--surface); white-space: nowrap; min-width: 0; }
+.top-state .status-pill { padding: 0; gap: 7px; background: none; font-size: 13px; }
+.top-state .status-pill.good { color: var(--st-green); }
+.top-state .status-pill.bad { color: var(--st-red); }
+.top-state .status-pill.warn { color: var(--ink); }
+.top-state .status-pill:not([hidden]) + .mast-updated { padding-left: 10px; border-left: 1px solid var(--rule-2); }
+.top-state .mast-updated { font-size: 12.5px; color: var(--ink-3); line-height: 1.2; }
+.top-state .mast-updated .stale { padding: 2px 8px; margin-right: -6px; }
+.top-state .lamp { position: relative; }
+.top-state .lamp.ping::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid currentColor;
+  opacity: 0; animation: lamp-ping 900ms var(--ease-out) 1; }
+@keyframes lamp-ping { 0% { opacity: 0.55; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (min-width: 46.0625rem) { .cmdk-btn { height: 36px; } }
+@media (max-width: 46rem) {
+  .loglist li.arow button.who { padding-block: 13px; margin-block: -13px; }   /* 44 px to tap with the rows' tighter lines */
+  .top-state { height: 44px; padding: 0 12px 0 10px; gap: 8px; }
+  .top-state .status-pill:not([hidden]) + .mast-updated { padding-left: 8px; }
+}
+@media (max-width: 380px) { .top-state .mast-updated .upd-word { display: none; } }
+@media (prefers-reduced-motion: reduce) { .scrub-tip { transition: none; } .top-state .lamp.ping::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -863,8 +935,7 @@ html { scroll-padding-top: 76px; }
     </nav>
     <div class="top-side">
       <button type="button" class="cmdk-btn" id="cmdk-open" aria-label="Search cities and views" aria-keyshortcuts="Meta+K Control+K /" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="cb-label">Search</span><kbd id="cmdk-kbd">Ctrl K</kbd></button>
-      <span class="status-pill" id="top-status" hidden></span>
-      <div class="top-meta"><span class="mast-date" id="mast-date"></span><span class="mast-updated" id="mast-updated">Connecting</span></div>
+      <div class="top-state" id="top-state"><span class="status-pill" id="top-status" hidden></span><span class="mast-updated" id="mast-updated">Connecting</span></div><span class="mast-date" id="mast-date" hidden></span>
     </div>
   </div>
 </header>
@@ -1356,7 +1427,7 @@ html { scroll-padding-top: 76px; }
     $("mk-rail").addEventListener("click", (e) => { const b = e.target.closest(".mk-chip"); if (b) selectCity(b.dataset.city); });
     $("mk-filter").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b && b.dataset.f !== (S.mkFilter || "all")) { S.mkFilter = b.dataset.f; crossfade($("mk-rows"), () => renderMarkets(), { instant: viaKey() }); } });
     $("mk-detail").addEventListener("click", (e) => { const b = e.target.closest(".copy-claude"); if (b) copyCard(b); });
-    $("act-filter").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b && b.dataset.f !== (S.actFilter || "all")) { S.actFilter = b.dataset.f; S.actAll = false; crossfade($("act-feed"), () => renderActivity(), { instant: viaKey() }); } });
+    $("act-filter").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b && b.dataset.f !== (S.actFilter || "all")) { S.actFilter = b.dataset.f; S.actAll = false; fadeSwap([$("act-feed")], () => renderActivity(), { instant: viaKey() }); } });
     $("act-more").addEventListener("click", () => { S.actAll = !S.actAll; renderActivity(); });
     $("act-feed").addEventListener("click", (e) => { const b = e.target.closest("button.who"); if (b && b.dataset.city) { S.city = b.dataset.city; showTab("markets"); } });
     document.addEventListener("click", (e) => {
@@ -1408,13 +1479,15 @@ html { scroll-padding-top: 76px; }
       const age = dataAge();
       const level = age > DOWN_MS ? 2 : age > LATE_MS ? 1 : 0;
       const warnIcon = ICON.warn.replace("<svg", '<svg width="15" height="15"');
-      el.innerHTML = level === 2 ? `<span class="stale">${warnIcon}No update for ${esc(ago(age).replace(" ago", ""))}</span>`
-        : level === 1 ? `<span class="stale">${warnIcon}Updates late: last one ${esc(ago(age))}</span>`
-        : `<span class="live-dot${S._ping && !REDUCED() ? " ping" : ""}" aria-hidden="true"></span>Live &middot; updated ${esc(ago(age))}`;
+      el.innerHTML = level === 2 ? `<span class="stale">${warnIcon}No update for ${esc(agoShort(age).replace(" ago", ""))}</span>`
+        : level === 1 ? `<span class="stale">${warnIcon}Late, ${esc(agoShort(age))}</span>`
+        : `<span class="upd-word">Updated </span>${esc(agoShort(age))}`;
+      const lampEl = document.querySelector("#top-status .lamp");
+      if (lampEl && S._ping && !REDUCED()) { lampEl.classList.remove("ping"); void lampEl.offsetWidth; lampEl.classList.add("ping"); }
       S._ping = false;
-      el.title = clean((S.snap.generated && S.snap.generated.et) || "");
+      el.title = [$("mast-date").textContent, clean((S.snap.generated && S.snap.generated.et) || "")].filter(Boolean).join(" · ");
       if (S._level !== level) { S._level = level; try { renderBand(); } catch (e) { console.error(e); } }
-      if (S.netError && level > 0) el.innerHTML += `<br><span class="muted">Can't reach GitHub: ${esc(S.netError)}. Retrying every 30 seconds.</span>`;
+      if (S.netError && level > 0) el.title = `Can't reach GitHub: ${clean(S.netError)}. Retrying every 30 seconds.`;
     } else if (S.phase === "locked") {
       el.textContent = "Locked";
     } else if (S.phase === "loading") {
@@ -2074,17 +2147,172 @@ html { scroll-padding-top: 76px; }
       return `<div class="bet"><div class="bet-head"><strong>${esc(head)}</strong><span>${esc(sub)}</span></div><div class="plot" data-bet="${esc(r.k || r.label)}"></div></div>`;
     }).join("");
   }
+  // ------------------------------------------------------------------ v4 (Nov 29, 2026, late): activity rows, chart reading, the corner
+  function agoShort(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 45) return "just now";
+    const m = Math.round(s / 60);
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
+  }
+  function clockMin(mm) {                       // minutes after local midnight, as a clock time
+    const t = ((Math.round(mm) % 1440) + 1440) % 1440, h = Math.floor(t / 60), mi = t % 60;
+    return `${h % 12 || 12}:${String(mi).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  }
+
+  // one row per move: a status icon and color, the status and the city, the time on the right, the words below
+  const ACT = {
+    fill: { label: "Filled", tone: "green", icon: "check" },
+    place: { label: "New order", tone: "blue", icon: "plus" },
+    move: { label: "Moved", tone: "blue", icon: "updown" },
+    withdraw: { label: "Withdrawn", tone: "gray", icon: "x" },
+    halt: { label: "Paused", tone: "red", icon: "pause" },
+    resume: { label: "Resumed", tone: "green", icon: "play" },
+    wait: { label: "Waiting", tone: "gray", icon: "clock" },
+    settle: { label: "Settled", tone: "gray", icon: "flag" },
+    note: { label: "Note", tone: "gray", icon: "info" }
+  };
+  const ACT_PATH = {
+    check: '<path d="m6 12.5 4 4 8-9"/>',
+    plus: '<path d="M12 6.5v11M6.5 12h11"/>',
+    updown: '<path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/>',
+    x: '<path d="m7.5 7.5 9 9M16.5 7.5l-9 9"/>',
+    pause: '<path d="M9.5 7v10M14.5 7v10"/>',
+    play: '<path d="M9.5 7.2v9.6l7.5-4.8z"/>',
+    clock: '<circle cx="12" cy="12" r="6.5"/><path d="M12 8.8V12l2.2 1.4"/>',
+    flag: '<path d="M8 19V5.5M8 5.5h8l-1.8 3.2L16 12H8"/>',
+    info: '<circle cx="12" cy="12" r="6.5"/><path d="M12 11.2v4M12 8.6h.01"/>'
+  };
+  const actIcon = (n) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACT_PATH[n] || ACT_PATH.info}</svg>`;
+  const SETTLE_MONEY = /\s*Our bet (made|lost) \$([0-9][0-9,]*(?:\.[0-9]+)?)\.?/;
   function logHtml(items, withCity) {
     const todayIso = (S.snap.generated && S.snap.generated.et_day) || etDayOf(Date.now() / 1000);
     let last = "", out = "";
     for (const x of items) {
       const day = etDayOf(x.ts);
       if (day !== last) { out += `<li class="day">${day === todayIso ? "Today" : esc(dayLong(day))}</li>`; last = day; }
+      const k = ACT[x.kind] || ACT.note;
+      let tone = k.tone, text = clean(x.text || ""), amt = "";
+      if (x.kind === "settle") {           // a settled bet is green when it made money, red when it lost
+        let pnl = isNum(x.pnl) ? x.pnl : null;
+        const mm = SETTLE_MONEY.exec(text);
+        if (mm) {
+          if (pnl === null) pnl = (mm[1] === "lost" ? -1 : 1) * parseFloat(mm[2].replace(/,/g, ""));
+          text = text.replace(SETTLE_MONEY, "").trim();
+        }
+        if (isNum(pnl)) {
+          const z = Math.abs(pnl) < 0.005;
+          tone = z ? "gray" : pnl > 0 ? "green" : "red";
+          amt = `<span class="act-amt${z ? "" : pnl > 0 ? " gain" : " loss"}">${z ? "" : pnl > 0 ? "+" : "-"}${esc(usd(Math.abs(pnl)))}</span>`;
+        }
+      }
+      const pre = new RegExp(`^${k.label}:\\s*`, "i");   // "Paused: settled bets..." under a "Paused" label says it twice
+      if (pre.test(text)) { text = text.replace(pre, ""); text = text.charAt(0).toUpperCase() + text.slice(1); }
       const c = withCity && x.city ? cityByName(x.city) : null;
       const who = withCity && x.city ? (c ? `<button type="button" class="who" data-city="${esc(c.series)}">${esc(x.city)}</button>` : `<span class="who">${esc(x.city)}</span>`) : "";
-      out += `<li><span class="when">${clockET(x.ts)}</span><span class="what"><span class="tagk kind-${esc(x.kind)}">${esc(KIND_LABEL[x.kind] || "Note")}</span>${who}${esc(x.text)}</span></li>`;
+      out += `<li class="arow tone-${tone}"><span class="act-ico">${actIcon(k.icon)}</span><div class="act-top"><span class="act-kind">${esc(k.label)}</span>${who ? `<span class="act-sep" aria-hidden="true">·</span>${who}` : ""}${amt}</div><span class="act-when">${clockET(x.ts)}</span>${text ? `<p class="act-body">${esc(text)}</p>` : ""}</li>`;
     }
     return out;
+  }
+
+  // reading a chart: hover, drag or tap anywhere on it for the nearest point; arrow keys step point to point
+  let scrubDocBound = false;
+  function scrub(host, o) {
+    const svg = host.querySelector("svg");
+    if (!svg || !o.n) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "scrub");
+    g.style.visibility = "hidden";
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("class", "scrub-line");
+    line.setAttribute("y1", o.top);
+    line.setAttribute("y2", o.bottom);
+    g.appendChild(line);
+    svg.appendChild(g);
+    const dots = [];
+    const tip = document.createElement("div");
+    tip.className = "scrub-tip";
+    tip.setAttribute("aria-hidden", "true");
+    host.appendChild(tip);
+    const said = document.createElement("span");
+    said.className = "sr-only";
+    said.setAttribute("aria-live", "polite");
+    host.appendChild(said);
+    svg.setAttribute("tabindex", "0");
+    svg.setAttribute("aria-label", `${svg.getAttribute("aria-label") || "Chart"}. Hover, drag or use the arrow keys to read each point.`);
+    host.classList.add("scrubbable");
+    const xs = Array.from({ length: o.n }, (_, i) => o.xAt(i));
+    let idx = -1;
+    const nearest = (x) => {
+      let lo = 0, hi = xs.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] < x) lo = mid; else hi = mid; }
+      return Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
+    };
+    const show = (i) => {
+      if (!(i >= 0 && i < o.n)) return;
+      idx = i;
+      host._scrubKey = o.key(i);
+      const x = xs[i];
+      line.setAttribute("x1", x);
+      line.setAttribute("x2", x);
+      const ds = o.dots(i);
+      ds.forEach((d, k) => {
+        let c = dots[k];
+        if (!c) { c = document.createElementNS(NS, "circle"); c.setAttribute("r", "4.5"); g.appendChild(c); dots[k] = c; }
+        c.setAttribute("class", `scrub-dot ${d.cls || ""}`);
+        c.setAttribute("cx", x);
+        c.setAttribute("cy", isNum(d.y) ? d.y : 0);
+        c.style.display = isNum(d.y) ? "" : "none";
+      });
+      for (let k = ds.length; k < dots.length; k++) dots[k].style.display = "none";
+      g.style.visibility = "visible";
+      tip.innerHTML = o.tip(i);
+      tip.classList.add("on");
+      const r = svg.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      const sx = r.width / o.W, sy = r.height / o.H;
+      const ys = ds.map((d) => d.y).filter(isNum);
+      const px = r.left - hr.left + x * sx, py = r.top - hr.top + (ys.length ? Math.min(...ys) : o.top) * sy;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const left = Math.max(0, Math.min(hr.width - tw, px - tw / 2));
+      let top = py - th - 12;
+      if (top < 0) top = py + 14;
+      tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+      said.textContent = o.label(i);
+    };
+    const hide = () => { idx = -1; host._scrubKey = null; g.style.visibility = "hidden"; tip.classList.remove("on"); };
+    host._scrubHide = hide;
+    const at = (e) => {
+      const r = svg.getBoundingClientRect();
+      return nearest(Math.max(o.left, Math.min(o.right, (e.clientX - r.left) * (o.W / r.width))));
+    };
+    svg.addEventListener("pointermove", (e) => show(at(e)));
+    svg.addEventListener("pointerdown", (e) => show(at(e)));
+    svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
+    svg.addEventListener("keydown", (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (step) show(Math.max(0, Math.min(o.n - 1, (idx < 0 ? o.n - 1 : idx) + step)));
+      else if (e.key === "Home") show(0);
+      else if (e.key === "End") show(o.n - 1);
+      else if (e.key === "Escape") hide();
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    svg.addEventListener("focus", () => { if (idx < 0) show(o.n - 1); });
+    svg.addEventListener("blur", hide);
+    if (!scrubDocBound) {                  // a tap anywhere else puts the reading away (phones keep it after a tap)
+      scrubDocBound = true;
+      document.addEventListener("pointerdown", (e) => {
+        document.querySelectorAll(".scrubbable").forEach((h) => { if (!h.contains(e.target) && h._scrubHide) h._scrubHide(); });
+      }, true);
+    }
+    if (o.keep !== null && o.keep !== undefined) {   // the minute refresh redraws the chart: keep the reading where it was
+      let best = -1, bd = Infinity;
+      for (let i = 0; i < o.n; i++) { const d = Math.abs(o.key(i) - o.keep); if (d < bd) { bd = d; best = i; } }
+      if (best >= 0) requestAnimationFrame(() => show(best));
+    }
   }
   const KIND_LABEL = { fill: "Fill", place: "Order", move: "Moved", withdraw: "Withdrawn", halt: "Paused", resume: "Resumed",
     wait: "Waiting", settle: "Settled", note: "Note" };
@@ -2167,7 +2395,12 @@ html { scroll-padding-top: 76px; }
       const x = X(mm), y = H - m.b;
       g += `<path class="fill-mark" d="M${(x - 5).toFixed(1)},${y.toFixed(1)} L${(x + 5).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y - 8).toFixed(1)} Z"></path>`;
     }
+    const keepT = host._scrubKey;
     host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Airport readings today, with the ranges as shaded bands">${g}</svg>`;
+    scrub(host, { W, H, top: m.t, bottom: H - m.b, left: m.l, right: W - m.r, n: pts.length, keep: keepT,
+      xAt: (i) => X(pts[i][0]), key: (i) => pts[i][0], dots: (i) => [{ y: Y(pts[i][1]) }],
+      tip: (i) => { const p = pts[i], r = rs.find((q) => holds(q.b, p[1])); return `<b>${esc(degOf(p[1]))}</b><span class="tip-sub">${esc(clockMin(p[0]))}${r ? ` · in ${esc(shortLabel(r, false))}` : ""}</span>`; },
+      label: (i) => `${clockMin(pts[i][0])}: ${degOf(pts[i][1])}` });
   }
   function drawBet(c, r, host) {
     const h = (r.history || []).filter((p) => isNum(p[0]) && isNum(p[1]));
@@ -2201,7 +2434,14 @@ html { scroll-padding-top: 76px; }
         g += `<path class="fill-mark" d="M${(x - 5).toFixed(1)},${y.toFixed(1)} L${(x + 5).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y - 8).toFixed(1)} Z"></path>`;
       }
     }
+    const keepB = host._scrubKey;
     host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Our chance and the market's for this bet across the day">${g}</svg>`;
+    const pct = (v) => { const q = Math.round(v * 10) / 10; return `${Number.isInteger(q) ? q : q.toFixed(1)}%`; };
+    scrub(host, { W, H, top: m.t, bottom: H - m.b, left: m.l, right: W - m.r, n: h.length, keep: keepB,
+      xAt: (i) => X(h[i][0]), key: (i) => h[i][0],
+      dots: (i) => [{ y: Y(f(h[i][1])) }, { y: isNum(h[i][2]) ? Y(f(h[i][2])) : null, cls: "mkt" }],
+      tip: (i) => `<b>Ours ${esc(pct(f(h[i][1])))}</b><span class="tip-sub">${isNum(h[i][2]) ? `Market ${esc(pct(f(h[i][2])))} · ` : ""}${esc(clockMin(h[i][0]))}</span>`,
+      label: (i) => `${clockMin(h[i][0])}: ours ${pct(f(h[i][1]))}${isNum(h[i][2]) ? `, the market's ${pct(f(h[i][2]))}` : ""}` });
   }
   function drawPlots(c) {
     try { drawTemp(c); } catch (e) { console.error(e); }
