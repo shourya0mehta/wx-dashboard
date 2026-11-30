@@ -864,6 +864,7 @@ html { scroll-padding-top: 76px; }
 .act-sep { color: var(--ink-3); }
 .loglist li.arow .who { margin-inline: 0; font-weight: 600; color: var(--ink); }
 .loglist li.arow button.who:hover { text-decoration: underline; text-underline-offset: 2px; }
+.loglist li.arow button.who { padding-block: 3px; margin-block: -3px; }   /* a 24 px target; the line is unchanged */
 .act-amt { margin-left: 2px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .act-amt.gain { color: var(--st-green); }
 .act-amt.loss { color: var(--st-red); }
@@ -901,12 +902,34 @@ html { scroll-padding-top: 76px; }
 @keyframes lamp-ping { 0% { opacity: 0.55; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.5); } }
 @media (min-width: 46.0625rem) { .cmdk-btn { height: 36px; } }
 @media (max-width: 46rem) {
-  .loglist li.arow button.who { padding-block: 13px; margin-block: -13px; }   /* 44 px to tap with the rows' tighter lines */
+  .loglist li.arow button.who { padding-block: 13px; margin-block: -13px; min-width: 44px; text-align: left; }   /* 44 by 44 px to tap */
   .top-state { height: 44px; padding: 0 12px 0 10px; gap: 8px; }
   .top-state .status-pill:not([hidden]) + .mast-updated { padding-left: 8px; }
 }
 @media (max-width: 380px) { .top-state .mast-updated .upd-word { display: none; } }
 @media (prefers-reduced-motion: reduce) { .scrub-tip { transition: none; } .top-state .lamp.ping::after { animation: none; } }
+
+/* ---- the overview's two cards, one height (Nov 29, late): the activity card follows the markets card and scrolls inside */
+@media (min-width: 64.0625rem) {
+  .ov-row { align-items: stretch; }
+  #ov-activity-sec { display: flex; flex-direction: column; min-height: 0; contain: size; }
+  #ov-activity-sec[hidden] { display: none; }
+  #ov-activity { flex: 1 1 auto; min-height: 0; }
+}
+#ov-activity { overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding: 0 10px 26px 0; scrollbar-width: thin;
+  scrollbar-color: var(--rule-2) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+#ov-activity li.day { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+@media (max-width: 64rem) { #ov-activity { max-height: 30rem; } }
+
+/* ---- the rankings (Nov 29, late): bet types and cities each get the full width, one under the other */
+.rank-stack { display: grid; gap: 0; }
+.rank-stack > .rank-block { min-width: 0; }
+.rank-stack > .rank-block + .rank-block { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.rank-stack .bars li { grid-template-columns: minmax(10rem, 17rem) minmax(0, 46rem) 6rem; justify-content: space-between; }
+@media (max-width: 46rem) { .rank-stack .bars li { grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; } }
+.rank-stack > .rank-block :is(ol, ul) > li:last-child { border-bottom: 0; }
 </style>
 </head>
 <body>
@@ -1076,13 +1099,11 @@ html { scroll-padding-top: 76px; }
           <div class="toggle" role="group" aria-label="Period" id="period"></div>
         </div>
         <p class="period-note" id="period-note"></p>
-        <div class="rank-grid">
-          <div><h3>Cities</h3><div id="rank-cities"></div></div>
-          <div><h3>Bet types</h3><div id="rank-types"></div></div>
-        </div>
-        <div class="grid-2" style="margin-top: 28px">
-          <div><h3>Best markets</h3><div id="rank-best"></div></div>
-          <div><h3>Worst markets</h3><div id="rank-worst"></div></div>
+        <div class="rank-stack">
+          <div class="rank-block"><h3>Bet types</h3><div id="rank-types"></div></div>
+          <div class="rank-block"><h3>Cities</h3><div id="rank-cities"></div></div>
+          <div class="rank-block"><h3>Best markets</h3><div id="rank-best"></div></div>
+          <div class="rank-block"><h3>Worst markets</h3><div id="rank-worst"></div></div>
         </div>
       </section>
 
@@ -2092,7 +2113,7 @@ html { scroll-padding-top: 76px; }
         ${cell("Orders resting", qty(orders), st.state === "paused" ? "none while paused" : "waiting to fill")}
         ${cell("In today's bets", usd(spent), "at what was paid")}
       </div><div class="ct-grid">${order.map(tile).join("")}</div>`;
-    const feed = (t.feed || []).slice(0, 7);
+    const feed = (t.feed || []).slice(0, 20);
     asec.hidden = !feed.length;
     $("ov-activity").innerHTML = feed.length ? logHtml(feed, true) : "";
   }
