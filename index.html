@@ -800,6 +800,41 @@ html { scroll-padding-top: 76px; }
   .btn:active, .tab:active, .mk-row:active, .mk-chip:active, .seg button:active, .toggle button:active,
   .dates button:active, .ct:active, .bnav button:active, .cmdk-btn:active { transform: none; }
 }
+
+/* ---- the lab's blind tests (Nov 29): one window at a time, every registered test with how it is scored and what a pass changes */
+.lab-plan { grid-column: 1 / -1; }
+.lab-wins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 2px 0 20px; }
+.lab-win { display: grid; gap: 2px; min-height: 44px; padding: 10px 14px; text-align: left; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule-2); border-radius: 12px; cursor: pointer;
+  transition: border-color var(--d-sm) var(--ease-out), box-shadow var(--d-sm) var(--ease-out), transform var(--d-press) var(--ease-out); }
+.lab-win b { font-size: 15px; font-weight: 600; }
+.lab-win span { font-size: 13px; color: var(--ink-3); }
+.lab-win:hover { border-color: var(--ink-3); }
+.lab-win.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.lab-win:active { transform: scale(0.97); }
+.lab-wname { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.lab-decides { margin: 12px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.lab-decides span { margin-right: 8px; font-weight: 600; color: var(--ink); }
+.lab-cols, .lab-tests li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr); column-gap: 24px; }
+.lab-cols { margin-top: 18px; padding-bottom: 6px; font-size: 12.5px; color: var(--ink-3); }
+.lab-group h4 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.lab-tests { margin: 0; padding: 0; list-style: none; }
+.lab-tests li { row-gap: 2px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.45; }
+.lt-name b { font-weight: 600; color: var(--ink); }
+.lt-ref { margin-left: 4px; font-size: 12px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lt-test, .lt-pass { color: var(--ink-2); }
+.lab-note { margin: 16px 0 0; font-size: 13.5px; color: var(--ink-3); }
+.lab-rule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.lab-rule h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.lab-rule ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 46rem) {
+  .lab-cols { display: none; }
+  .lab-tests li { grid-template-columns: minmax(0, 1fr); }
+  .lt-test::before { content: "How it is scored: "; color: var(--ink-3); }
+  .lt-pass::before { content: "If it passes: "; color: var(--ink-3); }
+  .lab-rule { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .lab-win:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -816,7 +851,7 @@ html { scroll-padding-top: 76px; }
   <div class="topbar-in">
     <div class="brand">
       <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M31.03,100a12.97,12.97 0 1,0 25.94,0a12.97,12.97 0 1,0 -25.94,0ZM33.5,156a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0ZM80.76,44a19.24,19.24 0 1,0 38.48,0a19.24,19.24 0 1,0 -38.48,0ZM82.64,100a17.36,17.36 0 1,0 34.73,0a17.36,17.36 0 1,0 -34.73,0ZM85.72,156a14.28,14.28 0 1,0 28.56,0a14.28,14.28 0 1,0 -28.56,0ZM89.5,212a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0ZM132,44a24,24 0 1,0 48,0a24,24 0 1,0 -48,0ZM134.72,100a21.28,21.28 0 1,0 42.56,0a21.28,21.28 0 1,0 -42.56,0ZM138.64,156a17.36,17.36 0 1,0 34.73,0a17.36,17.36 0 1,0 -34.73,0ZM143.03,212a12.97,12.97 0 1,0 25.94,0a12.97,12.97 0 1,0 -25.94,0ZM188,100a24,24 0 1,0 48,0a24,24 0 1,0 -48,0ZM192.76,156a19.24,19.24 0 1,0 38.48,0a19.24,19.24 0 1,0 -38.48,0Z"/></svg>
-      <div><div class="brand-name">Isotherm</div><div class="brand-sub">Kalshi weather bot, real money</div></div>
+      <div><div class="brand-name">Isotherm</div></div>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Views" hidden>
       <button type="button" class="tab" role="tab" id="tab-overview" aria-controls="view-overview" data-tab="overview" aria-selected="true">Overview</button>
@@ -995,8 +1030,8 @@ html { scroll-padding-top: 76px; }
     <div class="view" id="view-lab" role="tabpanel" aria-labelledby="tab-lab" hidden>
       <div class="view-head">
         <h1>Lab</h1>
-        <p>What is being tested and when it gets scored, the nightly check of the replay against real money, and the
-          recorder saving every climate market's order book. Test results show up only after their scoring date.</p>
+        <p>Every test in each blind window, how it is scored and what a pass changes, plus the nightly replay check and
+          the order-book recorder. Results stay sealed until each window's scoring day.</p>
       </div>
       <div class="lab-grid" id="lab-body"></div>
     </div>
@@ -2265,12 +2300,37 @@ html { scroll-padding-top: 76px; }
     if (!L) { $("lab-body").innerHTML = `<section class="sec"><p class="plot-empty">The lab needs the newer publisher on the server.</p></section>`; return; }
     const todayIso = (S.snap.generated && S.snap.generated.et_day) || etDayOf(Date.now() / 1000);
     const daysTo = (iso) => Math.round((Date.parse(iso + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
-    const tests = (L.tests || []).map((x) => {
-      const n = daysTo(x.scored), started = daysTo(x.from) <= 0;
-      const when = n > 1 ? `in ${n} days` : n === 1 ? "tomorrow" : n === 0 ? "today" : "scored";
-      const state = n > 0 ? (started ? "Running, results sealed" : `Starts ${dayLong(x.from)}`) : n === 0 ? "Scoring day" : "Scored";
-      return `<li><span class="open-what">${esc(x.name)}</span><span class="open-money"><strong>${esc(when)}</strong></span><span class="open-held">${esc(state)}. Scored ${esc(dayLong(x.scored))}.</span></li>`;
-    }).join("");
+    const inDays = (n) => (n > 1 ? `in ${n} days` : n === 1 ? "tomorrow" : "today");
+    const md = (iso) => { const d = new Date(iso + "T12:00:00Z"); return isNaN(d) ? clean(iso) : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+    // the plan: every registered test of each blind window, sent by the server inside the encrypted data (never in this page)
+    const P = L.plan && !L.plan.error && Array.isArray(L.plan.windows) && L.plan.windows.length ? L.plan : null;
+    const wins = P ? P.windows : (L.tests || []).map((t) => Object.assign({ id: t.from }, t));
+    const timing = (w) => {
+      const n = daysTo(w.scored), started = daysTo(w.from) <= 0;
+      return { n, state: n > 0 ? (started ? "Running, results sealed" : `Starts ${dayLong(w.from)}`) : n === 0 ? "Scoring day" : "Scored" };
+    };
+    if (!wins.some((w) => w.id === S.labWin)) {
+      const next = wins.find((w) => daysTo(w.scored) >= 0) || wins[wins.length - 1];
+      S.labWin = next ? next.id : null;
+    }
+    const panel = (w) => {
+      if (!w) return `<p class="sub">No blind test is registered.</p>`;
+      const t = timing(w);
+      const head = `<h3 class="lab-wname">${esc(w.name)}</h3><p class="sub">${esc(md(w.from))} to ${esc(md(w.to))}. ${esc(t.state)}. Scored ${esc(dayLong(w.scored))}${t.n > 0 ? `, ${esc(inDays(t.n))}` : ""}.</p>`;
+      const decides = w.decides ? `<p class="lab-decides"><span>Decides</span>${esc(w.decides)}</p>` : "";
+      const groups = (w.groups || []).map((g) => `<div class="lab-group"><h4>${esc(g.name)}</h4><ul class="lab-tests">${(g.items || []).map((it) => `<li><div class="lt-name"><b>${esc(it.name)}</b>${it.ref ? ` <span class="lt-ref">${esc(it.ref)}</span>` : ""}</div><div class="lt-test">${esc(it.test || "")}</div><div class="lt-pass">${esc(it.pass || "")}</div></li>`).join("")}</ul></div>`).join("");
+      const cols = groups ? `<div class="lab-cols" aria-hidden="true"><span>Test</span><span>How it is scored</span><span>If it passes</span></div>` : "";
+      return head + decides + cols + groups + (w.note ? `<p class="lab-note">${esc(w.note)}</p>` : "");
+    };
+    const seg = wins.length > 1 ? `<div class="lab-wins" role="group" aria-label="Blind test windows">${wins.map((w) => {
+      const n = daysTo(w.scored), on = w.id === S.labWin;
+      return `<button type="button" class="lab-win${on ? " on" : ""}" data-win="${esc(w.id)}" aria-pressed="${on}"><b>${esc(w.name)}</b><span>Scored ${esc(md(w.scored))}${n > 0 ? `, ${esc(inDays(n))}` : n === 0 ? ", today" : ""}</span></button>`;
+    }).join("")}</div>` : "";
+    const ahead = P && Array.isArray(P.ahead) ? P.ahead.filter((a) => a && a.date && daysTo(a.date) >= 0) : [];
+    const aheadHtml = ahead.length ? `<ul class="open-list">${ahead.map((a) => `<li><span class="open-what">${esc(a.what)}</span><span class="open-money"><strong>${esc(inDays(daysTo(a.date)))}</strong></span><span class="open-held">${esc(dayLong(a.date))}</span></li>`).join("")}</ul>`
+      : `<p class="sub">Nothing dated ahead.</p>`;
+    const list = (xs) => `<ul>${(xs || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const rule = P ? `<p class="sub">${esc(P.rule || "")}</p><div class="lab-rule"><div><h3>Can be looked at</h3>${list(P.allowed)}</div><div><h3>Sealed until scoring</h3>${list(P.not_allowed)}</div></div>` : "";
     const rp = L.replay;
     let replay;
     if (!rp) {
@@ -2300,10 +2360,21 @@ html { scroll-padding-top: 76px; }
     const fresh = `<p class="sub">The bot's chances: ${isNum(fr.chances) ? "logged " + ago(Date.now() - fr.chances * 1000) : "none in the last day"}.</p>
       <p class="sub">Airport readings: ${isNum(fr.readings) ? "fetched " + ago(Date.now() - fr.readings * 1000) : "not fetched yet"}${fr.readings_error ? ` (the last try failed: ${esc(fr.readings_error)})` : ""}.</p>`;
     $("lab-body").innerHTML = `
-      <section class="sec"><h2>Blind tests</h2><ul class="open-list">${tests}</ul></section>
+      <section class="sec lab-plan"><h2>Blind tests</h2>${seg}<div id="lab-panel">${panel(wins.find((w) => w.id === S.labWin))}</div>${P ? "" : `<p class="lab-note">The full list of tests shows once the server sends it.</p>`}</section>
+      <section class="sec"><h2>Coming up</h2>${aheadHtml}</section>
+      ${P ? `<section class="sec"><h2>The blind rule</h2>${rule}</section>` : ""}
       <section class="sec"><h2>Replay against real money</h2>${replay}</section>
       <section class="sec"><h2>Order-book recorder</h2>${rec}</section>
       <section class="sec"><h2>How fresh this is</h2>${fresh}</section>`;
+    $("lab-body").querySelectorAll(".lab-win").forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.win === S.labWin) return;
+        S.labWin = b.dataset.win;
+        $("lab-body").querySelectorAll(".lab-win").forEach((x) => { const on = x.dataset.win === S.labWin; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+        const w = wins.find((x) => x.id === S.labWin);
+        fadeSwap([$("lab-panel")], () => { $("lab-panel").innerHTML = panel(w); }, { instant: viaKey() });
+      };
+    });
   }
 
   // ------------------------------------------------------------------ v3 (Nov 29, 2026): motion, startup, search
