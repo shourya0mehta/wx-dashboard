@@ -836,6 +836,16 @@ html { scroll-padding-top: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .lab-win:active { transform: none; } }
 
+/* scored windows: a fourth column with each test's verdict (word chip in its tone, then a plain sentence) */
+.lab-cols.has-v, .lab-tests.has-v li { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
+.lt-verdict { color: var(--ink-2); }
+.lt-vword { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+  line-height: 20px; color: var(--tone, var(--ink-2)); background: var(--tone-bg, transparent); }
+@media (max-width: 46rem) {
+  .lab-tests.has-v li { grid-template-columns: minmax(0, 1fr); }
+  .lt-verdict:not(:empty) { margin-top: 4px; }
+}
+
 /* ---- v4 (Nov 29, late): status colors for the activity rows, chart reading, the top bar's corner */
 :root { --st-green: #15803d; --st-green-bg: #e7f5ec; --st-red: #b91c1c; --st-red-bg: #fdecec; --st-blue: #1d4ed8;
   --st-blue-bg: #e8eefc; --st-gray: #525252; --st-gray-bg: #efefef; }
@@ -2579,8 +2589,14 @@ html { scroll-padding-top: 76px; }
       const t = timing(w);
       const head = `<h3 class="lab-wname">${esc(w.name)}</h3><p class="sub">${esc(md(w.from))} to ${esc(md(w.to))}. ${esc(t.state)}. Scored ${esc(dayLong(w.scored))}${t.n > 0 ? `, ${esc(inDays(t.n))}` : ""}.</p>`;
       const decides = w.decides ? `<p class="lab-decides"><span>Decides</span>${esc(w.decides)}</p>` : "";
-      const groups = (w.groups || []).map((g) => `<div class="lab-group"><h4>${esc(g.name)}</h4><ul class="lab-tests">${(g.items || []).map((it) => `<li><div class="lt-name"><b>${esc(it.name)}</b>${it.ref ? ` <span class="lt-ref">${esc(it.ref)}</span>` : ""}</div><div class="lt-test">${esc(it.test || "")}</div><div class="lt-pass">${esc(it.pass || "")}</div></li>`).join("")}</ul></div>`).join("");
-      const cols = groups ? `<div class="lab-cols" aria-hidden="true"><span>Test</span><span>How it is scored</span><span>If it passes</span></div>` : "";
+      // a scored window's items carry a verdict ({word, tone, text}); a sealed window's never do
+      const hasV = (w.groups || []).some((g) => (g.items || []).some((it) => it.verdict && it.verdict.word));
+      const TONES = ["green", "red", "blue", "gray"];
+      const vcell = (it) => !hasV ? "" : it.verdict && it.verdict.word
+        ? `<div class="lt-verdict tone-${TONES.includes(it.verdict.tone) ? it.verdict.tone : "gray"}"><span class="lt-vword">${esc(it.verdict.word)}</span> ${esc(it.verdict.text || "")}</div>`
+        : `<div class="lt-verdict"></div>`;
+      const groups = (w.groups || []).map((g) => `<div class="lab-group"><h4>${esc(g.name)}</h4><ul class="lab-tests${hasV ? " has-v" : ""}">${(g.items || []).map((it) => `<li><div class="lt-name"><b>${esc(it.name)}</b>${it.ref ? ` <span class="lt-ref">${esc(it.ref)}</span>` : ""}</div><div class="lt-test">${esc(it.test || "")}</div><div class="lt-pass">${esc(it.pass || "")}</div>${vcell(it)}</li>`).join("")}</ul></div>`).join("");
+      const cols = groups ? `<div class="lab-cols${hasV ? " has-v" : ""}" aria-hidden="true"><span>Test</span><span>How it is scored</span><span>If it passes</span>${hasV ? "<span>Result</span>" : ""}</div>` : "";
       return head + decides + cols + groups + (w.note ? `<p class="lab-note">${esc(w.note)}</p>` : "");
     };
     const seg = wins.length > 1 ? `<div class="lab-wins" role="group" aria-label="Blind test windows">${wins.map((w) => {
